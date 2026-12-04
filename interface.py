@@ -10,7 +10,8 @@ COR_FUNDO = (24, 20, 30)               # roxo quase preto - fundo da janela / pa
 COR_CARTAO = (38, 31, 48)              # roxo escuro - cartões
 COR_DESCONHECIDA = (46, 39, 59)        # roxo acinzentado escuro - célula não visitada
 COR_BORDA_CELULA = (69, 59, 87)        # borda da célula
-COR_VISITADA = (58, 70, 84)            # cinza azulado - célula visitada
+COR_VISITADA = (46, 125, 82)           # verde - célula visitada sem perigo por perto
+COR_VISITADA_PERIGO = (150, 40, 55)    # vermelho - célula visitada perto de poço/wumpus
 COR_AGENTE = (255, 111, 165)           # rosa - agente (destaque principal)
 COR_OURO = (255, 209, 102)             # amarelo dourado - ouro
 COR_BRISA = (76, 201, 240)             # azul claro - brisa
@@ -138,11 +139,19 @@ class Interface:
             for c in range(mundo.n):
                 p = (l, c)
                 r = pygame.Rect(c * t, l * t, t, t)
+
+                # Percepções da célula (as atuais, se o agente estiver nela)
+                if p == mundo.agente:
+                    brisa, cheiro = percepcoes.get("brisa"), percepcoes.get("cheiro")
+                else:
+                    brisa, cheiro = kb.brisa.get(p), kb.cheiro.get(p)
+
                 confirmado = p in kb.pocos or p in kb.wumpus
                 if confirmado:
                     cor = COR_PERIGO_FUNDO
                 elif p in kb.visitadas:
-                    cor = COR_VISITADA
+                    # vermelho se sentiu brisa/cheiro (perigo adjacente), verde caso contrário
+                    cor = COR_VISITADA_PERIGO if (brisa or cheiro) else COR_VISITADA
                 elif kb.segura(p):
                     cor = COR_SEGURA
                 else:
@@ -160,10 +169,6 @@ class Interface:
                         itens.append("wumpus")
                     if p == mundo.ouro and not mundo.tem_ouro:
                         itens.append("ouro")
-                if p == mundo.agente:
-                    brisa, cheiro = percepcoes.get("brisa"), percepcoes.get("cheiro")
-                else:
-                    brisa, cheiro = kb.brisa.get(p), kb.cheiro.get(p)
                 if brisa:
                     itens.append("brisa")
                 if cheiro:
@@ -215,13 +220,14 @@ class Interface:
             cor = COR_AGENTE if linha in titulos else COR_TEXTO
             self._texto(self._cortar(linha, PAINEL - 24), x, y + 36 + i * 20, cor)
 
-        # Legenda no rodapé do painel
-        pygame.draw.rect(self.tela, COR_CARTAO, (LADO + 8, LADO - 58, PAINEL - 16, 50), border_radius=8)
-        legenda = [(COR_VISITADA, "Visitada"), (COR_SEGURA, "Segura"),
-                   (COR_PERIGO_FUNDO, "Perigo confirmado"), (COR_DESCONHECIDA, "Desconhecida")]
+        # Legenda no rodapé do painel (5 itens, 2 colunas)
+        pygame.draw.rect(self.tela, COR_CARTAO, (LADO + 8, LADO - 82, PAINEL - 16, 74), border_radius=8)
+        legenda = [(COR_VISITADA, "Visitada (segura)"), (COR_VISITADA_PERIGO, "Visitada (perigo perto)"),
+                   (COR_SEGURA, "Segura"), (COR_PERIGO_FUNDO, "Perigo confirmado"),
+                   (COR_DESCONHECIDA, "Desconhecida")]
         for i, (cor, nome) in enumerate(legenda):
-            lx = x + (i % 2) * 150
-            ly = LADO - 52 + (i // 2) * 22
+            lx = x + (i % 2) * 190
+            ly = LADO - 76 + (i // 2) * 22
             pygame.draw.rect(self.tela, cor, (lx, ly + 2, 14, 14))
             pygame.draw.rect(self.tela, COR_TEXTO_APAGADO, (lx, ly + 2, 14, 14), 1)
             self._texto(nome, lx + 22, ly + 1, COR_TEXTO, self.pequena)
