@@ -1,4 +1,4 @@
-"""Busca e estratégias de decisão (Membro 4).
+"""Busca e estratégias de decisão
 
 Convenção do grupo: 'caminho' devolve a rota SEM a origem (lista de células).
 Posições são as mesmas usadas em ambiente.py; 'vizinhos(pos, n)' vem de lá.
